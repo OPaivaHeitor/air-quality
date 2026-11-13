@@ -14,8 +14,15 @@ def add_temporal_features(df: pd.DataFrame, date_col: str = "date") -> pd.DataFr
     Returns:
     - copy of df with two extra columns, "month" and "dayofweek"
     """
-    # TODO: parse date_col as a datetime, then add "month" and "dayofweek"
+    # parse date_col as a datetime, then add "month" and "dayofweek"
     # columns derived from it, using the .dt accessor
+
+    df_out = df.copy()
+    df_out[date_col] = pd.to_datetime(df_out[date_col])
+    df_out["month"] = df_out[date_col].dt.month
+    df_out["dayofweek"] = df_out[date_col].dt.dayofweek
+
+    return df_out
 
 
 def feature_columns(df: pd.DataFrame, target_col: str = "pm2_5") -> list[str]:
@@ -36,5 +43,9 @@ def feature_columns(df: pd.DataFrame, target_col: str = "pm2_5") -> list[str]:
     - list of numeric column names, excluding target_col, "city", "date",
       "site_latitude" and "site_longitude"
     """
-    # TODO: list the numeric columns of df, excluding target_col, "city",
+    # list the numeric columns of df, excluding target_col, "city",
     # "date", "site_latitude" and "site_longitude"
+
+    numeric_cols = df.select_dtypes(include="number").columns.drop(target_col, "city", "date", "site_latitude", "site_longitude").to_list()
+
+    return numeric_cols
