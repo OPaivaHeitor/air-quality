@@ -20,10 +20,10 @@ def load_datasets(data_dir: Path = DEFAULT_DATA_DIR) -> tuple[pd.DataFrame, pd.D
     # read train.csv and test.csv from data_dir with pd.read_csv, and
     # return them as a (train_df, test_df) tuple
 
-    train_df = pd.read_csv("../../data/train.csv")
-    test_df = pd.read_csv("../../data/test.csv")
+    train_df = pd.read_csv(data_dir / "train.csv")
+    test_df = pd.read_csv(data_dir / "test.csv")
 
-    return train_df, test_df
+    return (train_df, test_df)
 
 
 def restrict_to_scope(
@@ -84,15 +84,15 @@ def fill_missing_by_city(
     Returns:
     - DataFrame with the given columns filled, one city at a time
     """
-    # TODO: sort by city_col and date_col, then for each column, group by
+    # sort by city_col and date_col, then for each column, group by
     # city_col and apply forward-fill followed by backward-fill within each
     # group with groupby().transform() — never fill across cities
 
     # Sort chronologically within each city
     
-    df_out = df.sort_values(["city", "date"]).reset_index(drop=True)
+    df_out = df.sort_values([city_col, date_col]).reset_index(drop=True)
 
-    df_out[columns] = df.groupby("city")[columns].transform(lambda x: x.ffill().bfill())
+    df_out[columns] = df_out.groupby(city_col)[columns].transform(lambda x: x.ffill().bfill())
 
     return df_out
 
