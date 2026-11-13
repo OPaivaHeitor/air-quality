@@ -46,6 +46,6 @@ def feature_columns(df: pd.DataFrame, target_col: str = "pm2_5") -> list[str]:
     # list the numeric columns of df, excluding target_col, "city",
     # "date", "site_latitude" and "site_longitude"
 
-    numeric_cols = df.select_dtypes(include="number").columns.drop(target_col, "city", "date", "site_latitude", "site_longitude").to_list()
+    numeric_cols = df.select_dtypes(include="number").columns.drop([target_col, "site_latitude", "site_longitude"]).tolist()
 
     return numeric_cols
