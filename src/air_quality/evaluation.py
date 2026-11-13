@@ -25,9 +25,9 @@ def regression_metrics(y_true, y_pred) -> dict[str, float]:
     rmse = np.sqrt(mean_squared_error(y_true, y_pred))
     r2 = r2_score(y_true, y_pred)
     dict = {
-        "MAE": mae,
-        "RMSE": rmse,
-        "R2": r2
+        "mae": mae,
+        "rmse": rmse,
+        "r2": r2
     }
 
     return dict
