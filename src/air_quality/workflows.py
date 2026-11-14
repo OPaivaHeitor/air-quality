@@ -107,8 +107,9 @@ def run_advanced(config: AdvancedPipelineConfig | None = None) -> dict:
     # TODO: build this up module by module, following content/session3/'s pages
     config = config or PipelineConfig()
     train_df, _ = data.load_datasets()
+    cities = [config.train_city, config.test_city]
 
-    scoped = data.restrict_to_scope(train_df, config.cities, config.columns)
+    scoped = data.restrict_to_scope(train_df, cities, config.columns)
 
     columns_drop = data.columns_above_missing_threshold(scoped, threshold=0.7)
     reduced = data.drop_columns(scoped, columns_drop)
