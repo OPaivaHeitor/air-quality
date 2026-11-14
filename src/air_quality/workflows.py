@@ -105,3 +105,26 @@ def run_advanced(config: AdvancedPipelineConfig | None = None) -> dict:
     - dict of metrics — the exact shape depends on which modules you have added
     """
     # TODO: build this up module by module, following content/session3/'s pages
+    config = config or PipelineConfig()
+    train_df, _ = data.load_datasets()
+
+    scoped = data.restrict_to_scope(train_df, config.cities, config.columns)
+
+    columns_drop = data.columns_above_missing_threshold(scoped, threshold=0.7)
+    reduced = data.drop_columns(scoped, columns_drop)
+
+    fillable_columns = [c for c in reduced.columns if c not in ("city", "date")]
+    cleaned = data.fill_missing_by_city(reduced, fillable_columns)
+
+    enriched = features.add_temporal_features(cleaned)
+    train_split = enriched[enriched["city"] == "Kampala"]
+    test_split = enriched[enriched["city"] == "Bujumbura"]
+    feature_cols = features.feature_columns(enriched)
+
+    return evaluation.evaluate_manual_split(
+        LinearRegression(), 
+        train_split, 
+        test_split, 
+        feature_cols,
+        )
+    
