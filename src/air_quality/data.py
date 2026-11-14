@@ -116,8 +116,12 @@ def columns_above_missing_threshold(df: pd.DataFrame, threshold: float = 0.7) ->
     Returns:
     - list of column names whose missing-value ratio is strictly above threshold
     """
-    # TODO: compute the fraction of missing values per column, then return the
+    # compute the fraction of missing values per column, then return the
     # names of the columns whose fraction is strictly above threshold
+
+    missing_ratios = df.isna().mean()
+    above_threshold = missing_ratios[missing_ratios > threshold].index.tolist()
+    return above_threshold
 
 
 def drop_columns(df: pd.DataFrame, columns: list[str]) -> pd.DataFrame:
