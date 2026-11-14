@@ -119,7 +119,7 @@ def run_advanced(config: AdvancedPipelineConfig | None = None) -> dict:
 
     enriched = features.add_temporal_features(cleaned)
     train_split = enriched[enriched["city"] == "Kampala"]
-    test_split = enriched[enriched["city"] == "Bujumbura"]
+    test_split = enriched[enriched["city"] == "Nairobi"]
     feature_cols = features.feature_columns(enriched)
 
     return evaluation.evaluate_manual_split(
