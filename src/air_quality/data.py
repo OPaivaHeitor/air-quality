@@ -135,5 +135,8 @@ def drop_columns(df: pd.DataFrame, columns: list[str]) -> pd.DataFrame:
     Returns:
     - DataFrame without the given columns
     """
-    # TODO: drop the given columns from df, ignoring any name that is not
+    # drop the given columns from df, ignoring any name that is not
     # actually a column of df
+
+    df = df.drop(columns=columns, errors="ignore")
+    return df
