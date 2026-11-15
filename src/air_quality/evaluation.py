@@ -101,11 +101,42 @@ def evaluate_group_cv(
       fold's regression metrics) and "rmse_mean"/"rmse_std"/"mae_mean"/
       "mae_std"/"r2_mean"/"r2_std" aggregated across folds
     """
-    # TODO: run GroupKFold with one fold per distinct value of groups_col (so
+    # run GroupKFold with one fold per distinct value of groups_col (so
     # each fold holds out exactly one group), fit a fresh clone() of model on
     # each fold's training rows, evaluate it on the held-out group with
     # regression_metrics, then aggregate the mean and std of each metric
     # across folds
+
+    groups = df[groups_col]
+    X = df[feature_cols]
+    y = df[target_col]
+
+    group_kfold = GroupKFold(n_splits=groups.nunique())
+    folds = []
+
+    for train_indices, test_indices in group_kfold.split(X, y, groups):
+        fold_model = clone(model)
+
+        X_train = X.iloc[train_indices]
+        y_train = y.iloc[train_indices]
+        X_test = X.iloc[test_indices]
+        y_test = y.iloc[test_indices]
+
+        fold_model.fit(X_train, y_train)
+        predictions = fold_model.predict(X_test)
+
+        metrics = regression_metrics(y_test, predictions)
+        metrics["test_group"] = groups.iloc[test_indices].iloc[0]
+        folds.append(metrics)
+
+    result = {"folds": folds}
+
+    for metric in ("rmse", "mae", "r2"):
+        values = [fold[metric] for fold in folds]
+        result["f{metric}_mean"] = np.mean(values)
+        result["f{metric}_std"] = np.std(values)
+
+    return result
 
 
 
