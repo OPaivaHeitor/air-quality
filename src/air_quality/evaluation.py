@@ -133,8 +133,8 @@ def evaluate_group_cv(
 
     for metric in ("rmse", "mae", "r2"):
         values = [fold[metric] for fold in folds]
-        result["f{metric}_mean"] = np.mean(values)
-        result["f{metric}_std"] = np.std(values)
+        result[f"{metric}_mean"] = np.mean(values)
+        result[f"{metric}_std"] = np.std(values)
 
     return result
 
