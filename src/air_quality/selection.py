@@ -65,6 +65,18 @@ def select_features_rfe(
     Returns:
     - list of the selected column names, in their original order in feature_cols
     """
-    # TODO: fit RFE(estimator=model, n_features_to_select=n_features_to_select)
+    # fit RFE(estimator=model, n_features_to_select=n_features_to_select)
     # on df[feature_cols] and df[target_col], then use its get_support()
     # boolean mask the same way as select_k_best_features
+
+    selector = RFE(
+    estimator=model,
+    n_features_to_select=n_features_to_select,
+    )
+    selector.fit(df[feature_cols], df[target_col])
+
+    return [
+        column
+        for column, selected in zip(feature_cols, selector.get_support())
+        if selected
+    ]
