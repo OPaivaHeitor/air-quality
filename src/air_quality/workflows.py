@@ -4,7 +4,7 @@ from dataclasses import dataclass, field
 
 from sklearn.linear_model import LinearRegression
 
-from air_quality import data, evaluation, features
+from air_quality import data, evaluation, features, selection
 
 DEFAULT_COLUMNS = [
     "city",
@@ -108,8 +108,13 @@ def run_advanced(config: AdvancedPipelineConfig | None = None) -> dict:
     config = config or AdvancedPipelineConfig()
     train_df, _ = data.load_datasets()
     cities = config.cities
+    satellite_columns = [
+        column
+        for column in train_df.columns
+        if column not in ("id", "site_id", "country", "month")
+    ]
 
-    scoped = data.restrict_to_scope(train_df, cities, config.columns)
+    scoped = data.restrict_to_scope(train_df, cities, satellite_columns)
 
     columns_drop = data.columns_above_missing_threshold(scoped, threshold=config.missing_threshold)
     reduced = data.drop_columns(scoped, columns_drop)
@@ -120,10 +125,17 @@ def run_advanced(config: AdvancedPipelineConfig | None = None) -> dict:
     enriched = features.add_temporal_features(cleaned)
     feature_cols = features.feature_columns(enriched)
 
+    selected_features = selection.select_features_rfe(
+        LinearRegression(),
+        enriched,
+        feature_cols,
+        n_features_to_select=8,
+    )
+
     result = evaluation.evaluate_group_cv(
         LinearRegression(), 
         enriched, 
-        feature_cols, 
+        selected_features, 
         groups_col="city"
         )
 
