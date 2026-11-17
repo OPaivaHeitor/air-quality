@@ -6,6 +6,8 @@ from sklearn.linear_model import LinearRegression
 
 from air_quality import data, evaluation, features, selection
 
+from xgboost import XGBRegressor
+
 DEFAULT_COLUMNS = [
     "city",
     "date",
@@ -132,8 +134,10 @@ def run_advanced(config: AdvancedPipelineConfig | None = None) -> dict:
         n_features_to_select=8,
     )
 
+    model = XGBRegressor(n_estimators=100, learning_rate=0.05, max_depth=3,random_state=42)
+
     result = evaluation.evaluate_group_cv(
-        LinearRegression(), 
+        model, 
         enriched, 
         selected_features, 
         groups_col="city"
