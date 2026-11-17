@@ -7,6 +7,7 @@ this module never requires it to be installed.
 
 import pandas as pd
 from sklearn.model_selection import GridSearchCV, GroupKFold
+from xgboost import XGBRegressor
 
 
 def tune_xgboost(
@@ -39,7 +40,7 @@ def tune_xgboost(
     - dict with "best_params" (the grid point with lowest RMSE), "best_rmse",
       and "cv_results" (one {"params", "rmse", "mae", "r2"} entry per grid point)
     """
-    # TODO: run GridSearchCV(XGBRegressor(n_estimators=100, random_state=42),
+    # run GridSearchCV(XGBRegressor(n_estimators=100, random_state=42),
     # param_grid, cv=GroupKFold(n_splits=df[groups_col].nunique()), scoring={
     # "rmse": "neg_root_mean_squared_error", "mae": "neg_mean_absolute_error",
     # "r2": "r2"}, refit="rmse") — refit picks the best combination by rmse,
@@ -50,4 +51,36 @@ def tune_xgboost(
     # negative from "neg_..." scorers — negate them back to plain values; r2
     # does not need negating)
 
+    X = df[feature_cols]
+    y = df[target_col]
+
+    grid = GridSearchCV(XGBRegressor(n_estimators=100, random_state=42),
+    param_grid, cv=GroupKFold(n_splits=df[groups_col].nunique()), scoring={
+    "rmse": "neg_root_mean_squared_error", "mae": "neg_mean_absolute_error",
+    "r2": "r2"}, refit="rmse")
+
+    grid.fit(X, y, groups=df[groups_col])
+
+    cv_results = []
+
+    for params, rmse, mae, r2 in zip(
+      grid.cv_results_["params"],
+      grid.cv_results_["mean_test_rmse"],
+      grid.cv_results_["mean_test_mae"],
+      grid.cv_results_["mean_test_r2"]
+    ):
+        cv_results.append(
+            {
+                "params": params,
+                "rmse": -rmse,
+                "mae": -mae,
+                "r2": r2,
+            }
+        )
+
+    return {
+      "best_params": grid.best_params_,
+      "best_rmse": -grid.best_score_,
+      "cv_results": cv_results,  
+    }
 
