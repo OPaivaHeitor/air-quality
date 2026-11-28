@@ -5,6 +5,11 @@ from dataclasses import dataclass, field
 from sklearn.linear_model import LinearRegression
 
 from air_quality import data, evaluation, features, selection
+from sklearn.model_selection import GroupKFold, cross_val_score
+from sklearn.pipeline import Pipeline
+from air_quality.transformers import AirQualityCleaner
+
+from sklearn.feature_selection import RFE
 
 from xgboost import XGBRegressor
 
@@ -117,14 +122,43 @@ def run_advanced(config: AdvancedPipelineConfig | None = None) -> dict:
     ]
 
     scoped = data.restrict_to_scope(train_df, cities, satellite_columns)
+    enriched = features.add_temporal_features(scoped)
 
+    pipeline = Pipeline([
+        ("cleaner", AirQualityCleaner(missing_threshold=0.6)),
+        ("selector", RFE(estimator=LinearRegression(), n_features_to_select=8)),
+        ("model", XGBRegressor(n_estimators=100, learning_rate=0.05, max_depth=3, random_state=42))
+    ])
+
+    y = enriched["pm2_5"]
+    groups = enriched["city"]
+
+    cv = GroupKFold(n_splits=groups.nunique())
+    splits = list(cv.split(enriched, y, groups))
+
+    rmse_scores = -cross_val_score(pipeline, enriched, y, cv=splits, scoring="neg_root_mean_squared_error")
+
+    folds = [
+        {
+            "test_group": groups.iloc[test_indices].iloc[0],
+            "rmse": float(rmse),
+        }
+        for rmse, (_, test_indices) in zip(rmse_scores, splits)
+    ]
+
+    return {
+        "folds": folds,
+        "rmse_mean": float(rmse_scores.mean()),
+        "rmse_std": float(rmse_scores.std())
+    }
+
+    #Previous implementation
     columns_drop = data.columns_above_missing_threshold(scoped, threshold=config.missing_threshold)
     reduced = data.drop_columns(scoped, columns_drop)
 
     fillable_columns = [c for c in reduced.columns if c not in ("city", "date")]
     cleaned = data.fill_missing_by_city(reduced, fillable_columns)
 
-    enriched = features.add_temporal_features(cleaned)
     feature_cols = features.feature_columns(enriched)
 
     selected_features = selection.select_features_rfe(
