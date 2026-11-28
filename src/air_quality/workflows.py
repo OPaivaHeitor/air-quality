@@ -2,7 +2,7 @@
 
 from dataclasses import dataclass, field
 
-from sklearn.linear_model import LinearRegression
+from sklearn.linear_model import LinearRegression, Ridge
 
 from air_quality import data, evaluation, features, selection
 from sklearn.model_selection import GroupKFold, cross_val_score
@@ -126,8 +126,10 @@ def run_advanced(config: AdvancedPipelineConfig | None = None) -> dict:
 
     pipeline = Pipeline([
         ("cleaner", AirQualityCleaner(missing_threshold=0.6)),
-        ("selector", RFE(estimator=LinearRegression(), n_features_to_select=8)),
-        ("model", XGBRegressor(n_estimators=100, learning_rate=0.05, max_depth=3, random_state=42))
+        #("selector", RFE(estimator=LinearRegression(), n_features_to_select=8)),
+        ("selector", RFE(estimator=Ridge(), n_features_to_select=8)),
+        #("model", XGBRegressor(n_estimators=100, learning_rate=0.05, max_depth=3, random_state=42))
+        ("model", Ridge())
     ])
 
     y = enriched["pm2_5"]
