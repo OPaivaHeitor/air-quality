@@ -36,11 +36,25 @@ def register_pipeline(
     Returns:
     - the new version number, as a string (e.g. "1", "2", ...)
     """
-    # TODO: import mlflow, call mlflow.set_tracking_uri(tracking_uri) and
+    # import mlflow, call mlflow.set_tracking_uri(tracking_uri) and
     # mlflow.set_experiment(experiment_name), then open mlflow.start_run()
     # as a context manager and call mlflow.sklearn.log_model(pipeline,
     # name="model", registered_model_name=model_name) inside it; return
     # str(model_info.registered_model_version)
+
+    import mlflow
+
+    mlflow.set_tracking_uri(tracking_uri)
+    mlflow.set_experiment(experiment_name)
+
+    with mlflow.start_run():
+        model_info = mlflow.sklearn.log_model(
+            pipeline,
+            name="model",
+            registered_model_name=model_name,
+        )
+
+    return str(model_info.registered_model_version)
 
 
 
@@ -60,9 +74,18 @@ def promote_to_champion(model_name: str, version: str, tracking_uri: str = DEFAU
     Returns:
     - None
     """
-    # TODO: import mlflow, call mlflow.set_tracking_uri(tracking_uri), then
+    # import mlflow, call mlflow.set_tracking_uri(tracking_uri), then
     # mlflow.MlflowClient().set_registered_model_alias(model_name,
     # "champion", version)
+    import mlflow
+
+    mlflow.set_tracking_uri(tracking_uri)
+
+    mlflow.MlflowClient().set_registered_model_alias(
+        model_name,
+        "champion",
+        version,
+    )
 
 
 
@@ -79,6 +102,14 @@ def load_champion(model_name: str, tracking_uri: str = DEFAULT_TRACKING_URI):
     Returns:
     - the loaded model or pipeline, ready to call .predict() on
     """
-    # TODO: import mlflow, call mlflow.set_tracking_uri(tracking_uri), then
+    # import mlflow, call mlflow.set_tracking_uri(tracking_uri), then
     # return mlflow.sklearn.load_model(f"models:/{model_name}@champion")
+
+    import mlflow
+
+    mlflow.set_tracking_uri(tracking_uri)
+
+    return mlflow.sklearn.load_model(
+        f"models:/{model_name}@champion"
+    )
 
