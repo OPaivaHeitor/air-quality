@@ -30,3 +30,4 @@ Thumbs.db
 
 # Experiment outputs
 mlruns
+notebooks/session3/mlruns_registry_demo
